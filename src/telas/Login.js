@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  ActivityIndicator,
   Image,
   KeyboardAvoidingView,
   Pressable,
@@ -9,22 +10,38 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import api, { mensagensDeErro } from '../api';
+import { useAuth } from '../contextos/AuthContext';
 
 export default function Login() {
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [erro, setErro] = useState('');
+  const [carregando, setCarregando] = useState(false);
   const camposVazios = email.trim() === '' || senha === '';
 
-  function entrar() {
+  async function entrar() {
     if (email.trim() === '' || senha === '') {
       setErro('Preencha o e-mail e a senha.');
       return;
     }
 
     setErro('');
-    console.log('Entrando com', email);
+    setCarregando(true);
+    try {
+      const resposta = await api.post('/auth/login', {
+        email: email.trim(),
+        senha,
+      });
+      const { token, usuario } = resposta.data;
+      await login(usuario, token);
+    } catch (e) {
+      setErro(mensagensDeErro(e).join('\n'));
+    } finally {
+      setCarregando(false);
+    }
   }
 
   return (
@@ -50,6 +67,7 @@ export default function Login() {
           keyboardType="email-address"
           autoCapitalize="none"
           autoComplete="email"
+          editable={!carregando}
         />
 
         <Text style={styles.rotulo}>Senha</Text>
@@ -64,6 +82,7 @@ export default function Login() {
             }}
             secureTextEntry={!mostrarSenha}
             autoCapitalize="none"
+            editable={!carregando}
           />
           <Pressable
             onPress={() => setMostrarSenha(!mostrarSenha)}
@@ -81,13 +100,18 @@ export default function Login() {
         <Pressable
           onPress={entrar}
           accessibilityRole="button"
+          disabled={carregando}
           style={({ pressed }) => [
             styles.botao,
             camposVazios && styles.botaoIncompleto,
             pressed && styles.botaoPressionado,
           ]}
         >
-          <Text style={styles.textoBotao}>Entrar</Text>
+          {carregando ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.textoBotao}>Entrar</Text>
+          )}
         </Pressable>
 
         <Pressable
