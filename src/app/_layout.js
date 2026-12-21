@@ -35,6 +35,7 @@ function Rotas() {
           }}
         />
         <Stack.Screen name="tarefa/[id]" options={{ title: 'Tarefa' }} />
+        <Stack.Screen name="formulario" options={{ title: 'Tarefa' }} />
         <Stack.Screen name="perfil" options={{ title: 'Perfil' }} />
         <Stack.Screen name="sobre" options={{ title: 'Sobre o app' }} />
       </Stack.Protected>

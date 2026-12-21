@@ -13,8 +13,26 @@ export function AuthProvider({ children }) {
       try {
         const tokenSalvo = await SecureStore.getItemAsync('token');
         const usuarioSalvo = await SecureStore.getItemAsync('usuario');
-        setToken(tokenSalvo);
-        setUsuario(usuarioSalvo ? JSON.parse(usuarioSalvo) : null);
+        let tokenCarregado = tokenSalvo;
+        let usuarioCarregado = null;
+
+        if (usuarioSalvo) {
+          try {
+            usuarioCarregado = JSON.parse(usuarioSalvo);
+          } catch (erro) {
+            console.error('Não foi possível recuperar o usuário salvo.', erro);
+            await SecureStore.deleteItemAsync('token');
+            await SecureStore.deleteItemAsync('usuario');
+            tokenCarregado = null;
+          }
+        }
+
+        setToken(tokenCarregado);
+        setUsuario(usuarioCarregado);
+      } catch (erro) {
+        console.error('Não foi possível carregar a sessão salva.', erro);
+        setToken(null);
+        setUsuario(null);
       } finally {
         setCarregando(false);
       }

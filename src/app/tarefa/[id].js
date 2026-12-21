@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api, { mensagensDeErro } from '../../api';
 
@@ -16,7 +17,7 @@ export default function DetalheTarefa() {
   const [tarefa, setTarefa] = useState(null);
   const [erro, setErro] = useState('');
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     async function carregarTarefa() {
       try {
         const resposta = await api.get(`/tarefas/${id}`);
@@ -27,7 +28,27 @@ export default function DetalheTarefa() {
     }
 
     carregarTarefa();
-  }, [id]);
+  }, [id]));
+
+  async function excluir() {
+    try {
+      await api.delete(`/tarefas/${id}`);
+      router.back();
+    } catch (e) {
+      setErro(mensagensDeErro(e).join('\n'));
+    }
+  }
+
+  function confirmarExclusao() {
+    Alert.alert(
+      'Excluir tarefa',
+      'Deseja mesmo excluir esta tarefa?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Excluir', style: 'destructive', onPress: excluir },
+      ]
+    );
+  }
 
   const tituloTarefa =
     tarefa?.texto || tarefa?.titulo || 'Tarefa sem título';
@@ -66,20 +87,31 @@ export default function DetalheTarefa() {
               </Text>
               <Text style={styles.rotulo}>Situação</Text>
               <Text style={styles.valor}>
-                {tarefa.concluidoEm || tarefa.concluida_em
+                {tarefa.concluidoEm ?? tarefa.concluida_em
                   ? 'Concluída'
                   : 'Pendente'}
               </Text>
             </View>
           </View>
         )}
-        <Pressable
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          style={styles.botaoVoltar}
-        >
-          <Text style={styles.textoVoltar}>Voltar para a lista</Text>
-        </Pressable>
+        {tarefa !== null && (
+          <View style={styles.acoes}>
+            <Pressable
+              onPress={() => router.push(`/formulario?id=${id}`)}
+              accessibilityRole="button"
+              style={styles.botaoEditar}
+            >
+              <Text style={styles.textoEditar}>Editar</Text>
+            </Pressable>
+            <Pressable
+              onPress={confirmarExclusao}
+              accessibilityRole="button"
+              style={styles.botaoExcluir}
+            >
+              <Text style={styles.textoExcluir}>Excluir</Text>
+            </Pressable>
+          </View>
+        )}
       </View>
     </SafeAreaView>
   );
@@ -111,10 +143,27 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   valor: { fontSize: 16, color: '#1E293B' },
-  botaoVoltar: { alignSelf: 'center', padding: 12, marginTop: 16 },
-  textoVoltar: {
+  acoes: { flexDirection: 'row', gap: 12, marginTop: 16 },
+  botaoEditar: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#1B5E9A',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  textoEditar: {
     color: '#1B5E9A',
     fontSize: 16,
     fontWeight: 'bold',
   },
+  botaoExcluir: {
+    flex: 1,
+    backgroundColor: '#B91C1C',
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  textoExcluir: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold' },
 });

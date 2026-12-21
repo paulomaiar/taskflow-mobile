@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api, { mensagensDeErro } from '../api';
 import CartaoTarefa from '../componentes/CartaoTarefa';
@@ -32,9 +32,11 @@ export default function Index() {
     }
   }
 
-  useEffect(() => {
-    carregarTarefas();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      carregarTarefas();
+    }, [])
+  );
 
   function atualizar() {
     setAtualizando(true);
@@ -99,13 +101,21 @@ export default function Index() {
         refreshing={atualizando}
         onRefresh={atualizar}
       />
+      <Pressable
+        onPress={() => router.push('/formulario')}
+        accessibilityRole="button"
+        accessibilityLabel="Nova tarefa"
+        style={({ pressed }) => [styles.botaoFlutuante, pressed && styles.botaoFlutuantePressionado]}
+      >
+        <Text style={styles.textoBotaoFlutuante}>+</Text>
+      </Pressable>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: '#F8FAFC' },
-  lista: { padding: 16 },
+  lista: { padding: 16, paddingBottom: 88 },
   resumo: { fontSize: 15, color: '#64748B', marginBottom: 12 },
   separador: { height: 1, backgroundColor: '#E2E8F0', marginVertical: 10 },
   vazio: { fontSize: 15, color: '#64748B', textAlign: 'center', marginTop: 40 },
@@ -125,4 +135,22 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   textoBotao: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold' },
+  botaoFlutuante: {
+    position: 'absolute',
+    right: 24,
+    bottom: 24,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#1B5E9A',
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 4,
+  },
+  botaoFlutuantePressionado: { backgroundColor: '#164B79' },
+  textoBotaoFlutuante: {
+    color: '#FFFFFF',
+    fontSize: 32,
+    lineHeight: 34,
+  },
 });

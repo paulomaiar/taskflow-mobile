@@ -48,7 +48,7 @@ export default function Login() {
     <SafeAreaView style={styles.tela}>
       <KeyboardAvoidingView behavior="padding" style={styles.conteudo}>
         <Image
-          source={require('../../assets/icon.png')}
+          source={require('../../assets/logo.png')}
           style={styles.logo}
           resizeMode="contain"
         />
