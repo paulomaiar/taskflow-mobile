@@ -115,7 +115,6 @@ export default function Login() {
         </Pressable>
 
         <Pressable
-          onPress={() => console.log('Esqueci minha senha:', email)}
           accessibilityRole="button"
           style={styles.botaoEsqueci}
         >

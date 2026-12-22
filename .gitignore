@@ -42,3 +42,10 @@ yarn-error.*
 
 # variáveis de ambiente
 .env
+.env.*
+!.env.example
+*.log
+build/
+*.sql
+*.sqlite
+*.db
